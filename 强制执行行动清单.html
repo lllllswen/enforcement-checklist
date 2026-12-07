@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>强制执行 · 行动路线</title>
+<style>
+  :root{
+    --ink:#17203a;
+    --sub:#5b6478;
+    --muted:#8a93a6;
+    --bg:#f4f6fb;
+    --card:#ffffff;
+    --line:#e4e9f2;
+    --blue:#2f6bff;
+    --blue-soft:#edf2ff;
+    --amber:#c2760a;
+    --amber-soft:#fff6e5;
+    --red:#cf3f3f;
+    --red-soft:#fdeeee;
+    --green:#12855a;
+    --green-soft:#e8f7f0;
+    --shadow:0 1px 2px rgba(23,32,58,.04),0 8px 24px rgba(23,32,58,.06);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    line-height:1.68;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:26px 20px 130px}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    background:linear-gradient(135deg,#1d2a4d 0%,#2b3f73 55%,#38518f 100%);
+    color:#fff;border-radius:22px;padding:28px 30px;position:relative;overflow:hidden;
+    box-shadow:0 12px 40px rgba(29,42,77,.22);
+  }
+  .hero::after{
+    content:"";position:absolute;right:-80px;top:-80px;width:240px;height:240px;
+    background:radial-gradient(circle,rgba(255,255,255,.16),transparent 65%);border-radius:50%;
+  }
+  .eyebrow{font-size:12px;letter-spacing:.18em;color:#aebbe0;font-weight:600;margin:0 0 9px}
+  .hero h1{margin:0 0 7px;font-size:28px;letter-spacing:.01em;font-weight:700}
+  .hero p{margin:0;color:#cdd6ee;font-size:14px}
+  .hero .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .tag{font-size:12px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.13);
+    border:1px solid rgba(255,255,255,.18);color:#e7ecfa}
+  .tag.hot{background:#ffcf66;color:#5a3b00;border-color:#ffcf66;font-weight:700}
+
+  /* ---------- 提醒 ---------- */
+  .callout{
+    display:flex;gap:13px;align-items:flex-start;margin-top:16px;
+    background:var(--amber-soft);border:1px solid #f2d9a8;border-left:5px solid var(--amber);
+    border-radius:14px;padding:15px 17px;
+  }
+  .callout .ic{font-size:19px;line-height:1.5}
+  .callout span{font-size:13.5px;color:#6b5225}
+  .callout b{color:#8a5200}
+
+  /* ---------- 概览 ---------- */
+  .overview{display:grid;grid-template-columns:auto 1fr 1.25fr;gap:12px;margin-top:16px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:15px 18px;box-shadow:var(--shadow);display:flex;align-items:center;gap:16px}
+  .ring{--p:0;width:70px;height:70px;border-radius:50%;flex:none;position:relative;
+    background:conic-gradient(var(--blue) calc(var(--p)*1%),#e8edf7 0);
+    display:grid;place-items:center;transition:background .35s ease}
+  .ring::before{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff}
+  .ring b{position:relative;font-size:17px;font-weight:700}
+  .stat .lbl{font-size:12px;color:var(--muted);margin-bottom:3px}
+  .stat .big{font-size:17px;font-weight:700;line-height:1.45}
+  .stat .note{font-size:12px;color:var(--sub);margin-top:2px}
+
+  /* ---------- 今日聚焦 ---------- */
+  .focus{
+    margin-top:16px;background:linear-gradient(135deg,#eef3ff,#f7f9ff);
+    border:1.5px solid #cfdcff;border-radius:16px;padding:18px 20px;
+    display:flex;gap:14px;align-items:center;
+  }
+  .focus .num{width:42px;height:42px;border-radius:12px;background:var(--blue);color:#fff;
+    display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+  .focus h2{margin:0;font-size:15.5px;font-weight:700}
+  .focus p{margin:1px 0 0;font-size:13px;color:var(--sub)}
+  .focus .time{margin-left:auto;font-size:12px;font-weight:700;color:var(--blue);
+    background:#fff;border:1px solid #cfdcff;padding:5px 11px;border-radius:999px;white-space:nowrap}
+
+  /* ---------- 流程 ---------- */
+  .flow{position:relative;margin-top:24px;padding-left:2px}
+  .flow::before{content:"";position:absolute;left:24px;top:20px;bottom:30px;width:2px;
+    background:linear-gradient(180deg,#dbe4f4,#e8edf7)}
+  .step{position:relative;padding-left:66px;margin-bottom:18px}
+  .node{position:absolute;left:1px;top:0;width:48px;height:48px;border-radius:15px;
+    display:grid;place-items:center;font-weight:800;font-size:17px;
+    background:#fff;border:2px solid #d7dfec;color:var(--muted);z-index:1;transition:.25s}
+  .step.active .node{background:var(--blue);border-color:var(--blue);color:#fff;
+    box-shadow:0 0 0 6px var(--blue-soft)}
+  .step.done .node{background:var(--green);border-color:var(--green);color:#fff}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);overflow:hidden;transition:.2s}
+  .step.active .card{border-color:#c9d8ff;box-shadow:0 6px 28px rgba(47,107,255,.12)}
+  .hd{display:flex;align-items:center;gap:10px;padding:15px 20px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#fbfcff,#fff);flex-wrap:wrap}
+  .badge{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:6px;
+    background:var(--blue-soft);color:var(--blue);letter-spacing:.03em}
+  .step.done .badge{background:var(--green-soft);color:var(--green)}
+  .hd h2{margin:0;font-size:16px;font-weight:700}
+  .hd .sp{flex:1}
+  .chip{font-size:11.5px;padding:3px 9px;border-radius:999px;background:#f0f3f9;
+    color:var(--sub);border:1px solid #e5eaf3;white-space:nowrap}
+  .chip.ok{background:var(--green-soft);color:var(--green);border-color:#c9ecdc}
+  .bd{padding:7px 12px 13px}
+
+  /* ---------- 任务 ---------- */
+  .task{display:flex;gap:11px;align-items:flex-start;padding:11px 9px;border-radius:10px;
+    cursor:pointer;transition:background .15s;position:relative}
+  .task:hover{background:#f7f9fd}
+  .task input{position:absolute;opacity:0;pointer-events:none}
+  .box{width:20px;height:20px;border:2px solid #c8d1e2;border-radius:6px;flex:none;
+    margin-top:2px;display:grid;place-items:center;transition:.18s;background:#fff}
+  .task input:checked + .box{background:var(--green);border-color:var(--green)}
+  .task input:checked + .box::after{content:"";width:5px;height:9px;border:2px solid #fff;
+    border-top:0;border-left:0;transform:rotate(45deg) translate(-1px,-1px);border-radius:1px}
+  .task input:focus-visible + .box{box-shadow:0 0 0 4px var(--blue-soft)}
+  .t strong{display:block;font-size:14px;font-weight:600}
+  .t em{display:block;font-style:normal;font-size:12.8px;color:var(--sub);margin-top:1px}
+  .task.done .t strong{text-decoration:line-through;color:#9aa3b5}
+  .task.done .t em{color:#adb4c2}
+  .task.hide{display:none}
+  .mini{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:5px;
+    margin-left:5px;vertical-align:1px}
+  .mini.key{background:var(--red-soft);color:var(--red)}
+  .mini.must{background:var(--amber-soft);color:var(--amber)}
+
+  .tip{margin:4px 9px 2px;padding:11px 13px;border-radius:10px;background:#f6f8fd;
+    border:1px dashed #d9e1f0;font-size:12.8px;color:var(--sub)}
+  .tip b{color:var(--ink)}
+  .finish{margin:8px 9px 0;font-size:12px;color:var(--muted)}
+  .finish b{color:var(--green)}
+
+  /* ---------- 判断器 ---------- */
+  .decide{margin:10px 9px 4px;padding:14px 15px;border-radius:12px;
+    background:#f8faff;border:1px solid #dbe5fb}
+  .decide .q{font-size:13px;font-weight:700;margin:0 0 8px}
+  .quote{background:#fff;border-left:4px solid var(--blue);border-radius:6px;
+    padding:9px 12px;font-size:12.5px;color:#2b3653;margin:0 0 11px}
+  .seg{display:flex;gap:7px;flex-wrap:wrap}
+  .seg button{font:inherit;font-size:13px;padding:7px 17px;border-radius:9px;
+    border:1.5px solid #d7dfec;background:#fff;color:var(--sub);cursor:pointer;
+    transition:.15s;font-weight:600}
+  .seg button:hover{border-color:#b9c6de;color:var(--ink)}
+  .seg button.on{background:var(--blue);border-color:var(--blue);color:#fff;
+    box-shadow:0 4px 12px rgba(47,107,255,.25)}
+  .ans{display:none;margin-top:10px;padding:11px 13px;border-radius:9px;font-size:12.8px}
+  .ans.show{display:block}
+  .ans.y{background:var(--green-soft);border:1px solid #c9ecdc;color:#0e6b48}
+  .ans.n{background:var(--amber-soft);border:1px solid #f2d9a8;color:#7a5300}
+  .ans.u{background:var(--red-soft);border:1px solid #f3cccc;color:#9c2f2f}
+
+  /* ---------- 折叠 ---------- */
+  .fold{margin-top:22px;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+  .fold-hd{display:flex;align-items:center;gap:10px;padding:15px 18px;cursor:pointer;
+    background:#fff;border:0;width:100%;font:inherit;text-align:left}
+  .fold-hd:hover{background:#fafbff}
+  .fold-hd .t2{font-size:15px;font-weight:700;color:var(--ink)}
+  .fold-hd .d2{font-size:12px;color:var(--muted);margin-left:2px}
+  .fold-hd .arrow{margin-left:auto;color:var(--muted);transition:.2s;font-size:12px}
+  .fold.open .arrow{transform:rotate(180deg)}
+  .fold-bd{display:none;padding:0 12px 14px;border-top:1px solid var(--line)}
+  .fold.open .fold-bd{display:block}
+
+  /* ---------- 现在不用管 ---------- */
+  .later{margin-top:26px;background:#fbfcfe;border:1px dashed #d9dfea;border-radius:16px;padding:20px}
+  .later h2{margin:0 0 4px;font-size:16px}
+  .later .sub{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+  .later ul{margin:0;padding:0;list-style:none;display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+  .later li{font-size:13px;color:#7b8496;background:#fff;border:1px solid #e8edf5;
+    border-radius:9px;padding:9px 12px;display:flex;gap:8px}
+  .later li span{color:#c3cad6}
+  .later li b{color:#8f98a9;font-weight:600}
+
+  /* ---------- 坑 ---------- */
+  .pit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+    gap:10px;margin-top:12px}
+  .pit{background:#fff;border:1px solid #f0d7d7;border-left:4px solid var(--red);
+    border-radius:11px;padding:12px 14px}
+  .pit h3{margin:0 0 4px;font-size:13.5px;color:#a52c2c;display:flex;gap:6px}
+  .pit p{margin:0;font-size:12.5px;color:var(--sub)}
+
+  /* ---------- 工具 ---------- */
+  .tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:10px;margin-top:12px}
+  .tool{background:#f7f9fd;border-radius:11px;padding:13px 15px}
+  .tool .n{font-size:13px;font-weight:700}
+  .tool .d{font-size:12px;color:var(--sub);margin-top:2px}
+  .tool .v{font-size:15px;font-weight:800;color:var(--blue);margin-top:5px}
+
+  /* ---------- 底栏 ---------- */
+  .dock{position:fixed;left:0;right:0;bottom:0;z-index:50;
+    background:rgba(255,255,255,.92);backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);padding:11px 20px}
+  .dock-in{max-width:920px;margin:0 auto;display:flex;align-items:center;gap:14px}
+  .dock .prog{flex:1;min-width:0}
+  .dock .lbl{font-size:11.5px;color:var(--sub);display:flex;justify-content:space-between;margin-bottom:5px}
+  .track{height:8px;background:#e7ecf5;border-radius:99px;overflow:hidden}
+  .fill{height:100%;width:0;background:linear-gradient(90deg,#2f6bff,#5b8cff);
+    border-radius:99px;transition:width .35s}
+  .btn{font:inherit;font-size:13px;font-weight:600;padding:8px 15px;border-radius:9px;
+    cursor:pointer;border:1px solid #d7dfec;background:#fff;color:var(--sub);white-space:nowrap}
+  .btn:hover{border-color:#b9c6de;color:var(--ink)}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn.primary:hover{background:#2559dd}
+
+  .filterbar{display:flex;justify-content:flex-end;margin-top:14px}
+  .switch{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--sub);
+    cursor:pointer;user-select:none}
+  .switch input{display:none}
+  .switch .tr{width:36px;height:21px;border-radius:99px;background:#d7dfec;position:relative;transition:.2s}
+  .switch .tr::after{content:"";position:absolute;left:3px;top:3px;width:15px;height:15px;
+    border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .switch input:checked + .tr{background:var(--blue)}
+  .switch input:checked + .tr::after{transform:translateX(15px)}
+
+  footer{margin-top:26px;font-size:12px;color:var(--muted);text-align:center;line-height:1.9}
+
+  @media (max-width:700px){
+    .overview{grid-template-columns:1fr 1fr}
+    .stat:nth-child(3){grid-column:1/-1}
+    .hero h1{font-size:23px}
+    .wrap{padding:16px 13px 130px}
+    .step{padding-left:56px}
+    .node{width:42px;height:42px;font-size:15px}
+    .flow::before{left:21px}
+  }
+  @media (max-width:480px){.overview{grid-template-columns:1fr}.stat:nth-child(3){grid-column:auto}}
+  @media print{
+    body{background:#fff}
+    .dock,.filterbar,.seg,.btn{display:none!important}
+    .fold-bd{display:block!important}
+    .fold-hd .arrow{display:none}
+    .ans{display:block!important;margin-top:8px}
+    #ansY::before{content:"若有加速到期条款：";font-weight:700}
+    #ansN::before{content:"若没有加速到期条款：";font-weight:700}
+    #ansU::before{content:"若还没看：";font-weight:700}
+    .hero{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .step,.card,.stat,.focus,.fold,.pit,.tool,.later{box-shadow:none;break-inside:avoid}
+    .wrap{padding:0;max-width:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="eyebrow">借款纠纷 · 执行阶段 · 行动路线</p>
+    <h1>你现在只需要按顺序走四步</h1>
+    <p>德州市法院 · 生效判决 · 对方未按约履行</p>
+    <div class="meta">
+      <span class="tag hot">申请执行时效 2 年</span>
+      <span class="tag">不预交执行费</span>
+      <span class="tag">全程约 1 天，分散在几天里</span>
+    </div>
+  </header>
+
+  <div class="callout">
+    <div class="ic">⚠️</div>
+    <div><b>先把这句话记住：强制执行不会自动启动。</b>
+      <span>必须由你递交申请。法官说的“不还就强制执行”，意思是“你可以去申请了”。</span></div>
+  </div>
+
+  <section class="overview">
+    <div class="stat">
+      <div class="ring" id="ring" style="--p:0"><b id="ringTxt">0%</b></div>
+      <div>
+        <div class="lbl">主线进度</div>
+        <div class="big" id="doneCnt" style="font-size:16px">0 / 0 项</div>
+        <div class="note">勾选自动保存</div>
+      </div>
+    </div>
+    <div class="stat">
+      <div>
+        <div class="lbl">你现在的这一步</div>
+        <div class="big" id="stageNow">第 1 步 · 今天</div>
+        <div class="note" id="stageNote">看判决书</div>
+      </div>
+    </div>
+    <div class="stat">
+      <div>
+        <div class="lbl">只做这一件</div>
+        <div class="big" id="todayDo" style="font-size:14px">打开判决书，翻到最后一页</div>
+        <div class="note" id="todayNote">10 分钟，看完再往下</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="focus">
+    <div class="num">今</div>
+    <div>
+      <h2>今天只做这一件事：找到「判决如下」那一段</h2>
+      <p>看完它，后面的路自己就分开了。其他所有事，都可以等。</p>
+    </div>
+    <div class="time">约 10 分钟</div>
+  </div>
+
+  <div class="filterbar">
+    <label class="switch"><input type="checkbox" id="onlyTodo"><span class="tr"></span>只看未完成</label>
+  </div>
+
+  <!-- ================= 流程 ================= -->
+  <div class="flow" id="flow">
+
+    <!-- 第 1 步 -->
+    <section class="step" data-step="1" data-today="打开判决书，翻到最后一页" data-note="10 分钟，看完再往下">
+      <div class="node">1</div>
+      <div class="card">
+        <div class="hd">
+          <span class="badge">今天</span>
+          <h2>看判决书</h2>
+          <div class="sp"></div>
+          <span class="chip" data-chip="1">0/3</span>
+        </div>
+        <div class="bd">
+          <label class="task"><input type="checkbox" data-k="s1a"><span class="box"></span><div class="t">
+            <strong>翻开判决书，找到最后一页「判决如下」</strong>
+            <em>一审判决、二审判决都在这一页写结果。</em>
+          </div></label>
+          <label class="task"><input type="checkbox" data-k="s1b"><span class="box"></span><div class="t">
+            <strong>看清：一审还是二审、哪个法院、判决日期</strong>
+            <em>第一页有法院名称；落款有日期。决定后面去哪立案。</em>
+          </div></label>
+          <label class="task"><input type="checkbox" data-k="s1c"><span class="box"></span><div class="t">
+            <strong>看清：判了多少钱、分几期、有没有“加速到期”那句话<span class="mini key">关键</span></strong>
+            <em>把「判决如下」整段拍下来或抄下来，后面写申请书要用。</em>
+          </div></label>
+
+          <div class="decide">
+            <p class="q">判决主文里有没有这一句？</p>
+            <div class="quote">“如被告未按期足额履行上述任一期付款义务，原告有权就剩余全部未付款项一并申请强制执行。”</div>
+            <div class="seg" id="seg">
+              <button data-s="y">有</button>
+              <button data-s="n">没有</button>
+              <button data-s="u">还没看</button>
+            </div>
+            <div class="ans y" id="ansY"><b>可以一次性主张全额。</b>剩余本金、利息、诉讼费一并申请，再加“加倍支付迟延履行期间债务利息”。</div>
+            <div class="ans n" id="ansN"><b>先就已到期未还的部分申请。</b>每过一期可追加一次；立案时问窗口怎么合并最省事。</div>
+            <div class="ans u" id="ansU"><b>先去看，别猜。</b>这一步决定你能要多少钱，10 分钟就能看完。</div>
+          </div>
+
+          <div class="tip"><b>判决书只看三处：</b>① 第一页（一审/二审、法院）②「判决如下」（金额、期数、加速条款）③ 落款日期和你签收的日期（算生效和利息）。</div>
+          <div class="finish">做完的标志：<b>你知道能不能要全额，以及判决哪天生效。</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 2 步 -->
+    <section class="step" data-step="2" data-today="打 12368 问清立案要求" data-note="5 分钟，一个电话">
+      <div class="node">2</div>
+      <div class="card">
+        <div class="hd">
+          <span class="badge">明天</span>
+          <h2>打一个电话</h2>
+          <div class="sp"></div>
+          <span class="chip" data-chip="2">0/2</span>
+        </div>
+        <div class="bd">
+          <label class="task"><input type="checkbox" data-k="s2a"><span class="box"></span><div class="t">
+            <strong>拨 12368，转德州那个法院</strong>
+            <em>开口问三句：执行立案要哪些材料？在哪个窗口？能不能线上提交？</em>
+          </div></label>
+          <label class="task"><input type="checkbox" data-k="s2b"><span class="box"></span><div class="t">
+            <strong>记下：地址、工作时间、是否需要预约</strong>
+            <em>写在手机备忘录里，去之前再看一遍。</em>
+          </div></label>
+          <div class="tip"><b>也可以直接问承办法官/书记员：</b>判决是否已生效、生效证明怎么开。这两件事他们最清楚。</div>
+          <div class="finish">做完的标志：<b>你知道带什么、去哪、几点去。</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 3 步 -->
+    <section class="step" data-step="3" data-today="备齐 4 样材料，去立案" data-note="半天，一次办完">
+      <div class="node">3</div>
+      <div class="card">
+        <div class="hd">
+          <span class="badge">本周</span>
+          <h2>备材料并立案</h2>
+          <div class="sp"></div>
+          <span class="chip" data-chip="3">0/5</span>
+        </div>
+        <div class="bd">
+          <label class="task"><input type="checkbox" data-k="s3a"><span class="box"></span><div class="t">
+            <strong>判决书原件 + 复印件</strong>
+            <em>原件当场核对后退回。</em>
+          </div></label>
+          <label class="task"><input type="checkbox" data-k="s3b"><span class="box"></span><div class="t">
+            <strong>《生效证明》<span class="mini must">必做</span></strong>
+            <em>找原审法官/书记员开，或复印送达回证。</em>
+          </div></label>
+          <label class="task"><input type="checkbox" data-k="s3c"><span class="box"></span><div class="t">
+            <strong>身份证原件 + 复印件</strong>
+            <em>正反面复印在同一页。</em>
+          </div></label>
+          <label class="task"><input type="checkbox" data-k="s3d"><span class="box"></span><div class="t">
+            <strong>执行申请书</strong>
+            <em>写清双方信息、案号、执行标的（本金+利息+诉讼费+加倍迟延利息）、请求事项。</em>
+          </div></label>
+          <label class="task"><input type="checkbox" data-k="s3e"><span class="box"></span><div class="t">
+            <strong>提交并拿到受理回执</strong>
+            <em>线上提交就截图；线下要一份收件回执。</em>
+          </div></label>
+          <div class="tip"><b>别被“财产线索”卡住：</b>有就写，没有也能立案，法院有“总对总”查控系统。申请执行<b>不预交执行费</b>，由被执行人负担。</div>
+          <div class="finish">做完的标志：<b>你拿到了受理回执，或线上提交成功。</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 4 步 -->
+    <section class="step" data-step="4" data-today="确认立案，递交三项申请" data-note="立案后 7 天内">
+      <div class="node">4</div>
+      <div class="card">
+        <div class="hd">
+          <span class="badge">立案后 7 天</span>
+          <h2>推进执行</h2>
+          <div class="sp"></div>
+          <span class="chip" data-chip="4">0/5</span>
+        </div>
+        <div class="bd">
+          <label class="task"><input type="checkbox" data-k="s4a"><span class="box"></span><div class="t">
+            <strong>确认已经立案<span class="mini must">必做</span></strong>
+            <em>法院应在 7 日内决定。没消息就打 12368 追问。</em>
+          </div></label>
+          <label class="task"><input type="checkbox" data-k="s4b"><span class="box"></span><div class="t">
+            <strong>申请全面网络查控</strong>
+            <em>银行存款、微信/支付宝、车辆、证券、股权、不动产。</em>
+          </div></label>
+          <label class="task"><input type="checkbox" data-k="s4c"><span class="box"></span><div class="t">
+            <strong>申请限制高消费（限高令）<span class="mini key">施压最有效</span></strong>
+            <em>飞机高铁、星级酒店、子女读高收费学校全受限。</em>
+          </div></label>
+          <label class="task"><input type="checkbox" data-k="s4d"><span class="box"></span><div class="t">
+            <strong>申请纳入失信被执行人名单</strong>
+            <em>影响贷款、招投标、任职资格。</em>
+          </div></label>
+          <label class="task"><input type="checkbox" data-k="s4e"><span class="box"></span><div class="t">
+            <strong>主张加倍迟延履行利息<span class="mini must">别漏钱</span></strong>
+            <em>按日万分之一点七五，从履行期届满次日起算。</em>
+          </div></label>
+          <div class="tip"><b>写法：</b>这几项可以直接写进《执行申请书》的“请求事项”，也可以立案后单独交一份《执行措施申请书》。知道他在哪上班，再加一条“申请扣留提取工资”。</div>
+          <div class="finish">做完的标志：<b>法院已立案，并开始查控他的财产。</b></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 备用预案 -->
+  <div class="fold" id="foldPlan">
+    <button class="fold-hd" type="button" onclick="toggleFold('foldPlan')">
+      <span class="t2">如果他“没钱”——备用预案</span>
+      <span class="d2">现在不用管，遇到再点开</span>
+      <span class="arrow">▾</span>
+    </button>
+    <div class="fold-bd">
+      <label class="task"><input type="checkbox" data-k="o1" data-opt="1"><span class="box"></span><div class="t">
+        <strong>终本 → 恢复执行</strong>
+        <em>查不到财产会“终结本次执行”，不是结案。发现新线索随时申请恢复，不受两年限制。</em>
+      </div></label>
+      <label class="task"><input type="checkbox" data-k="o2" data-opt="1"><span class="box"></span><div class="t">
+        <strong>执行和解必须带担保</strong>
+        <em>谈分期可以，但要担保人或抵押物，协议最好经法院确认。别信口头“下个月还”。</em>
+      </div></label>
+      <label class="task"><input type="checkbox" data-k="o3" data-opt="1"><span class="box"></span><div class="t">
+        <strong>撤销权诉讼 / 追加被执行人</strong>
+        <em>他把房车存款转给配偶亲属，可起诉撤销（民法典 538/539）；夫妻共同债务追加配偶，一人公司追加股东。</em>
+      </div></label>
+      <label class="task"><input type="checkbox" data-k="o4" data-opt="1"><span class="box"></span><div class="t">
+        <strong>拒执罪 / 悬赏执行</strong>
+        <em>《刑法》313 条；或申请法院发悬赏公告。终极手段，律师介入后用。</em>
+      </div></label>
+    </div>
+  </div>
+
+  <!-- 不用管 -->
+  <section class="later">
+    <h2>立案之前，这些一律不用想</h2>
+    <p class="sub">它们不是不重要，只是还没到它们出场的时候</p>
+    <ul>
+      <li><span>✕</span><div><b>财产线索不全</b> — 先立案，法院会查</div></li>
+      <li><span>✕</span><div><b>请不请律师</b> — 立案后再决定</div></li>
+      <li><span>✕</span><div><b>他会不会转移财产</b> — 查到了再说</div></li>
+      <li><span>✕</span><div><b>拒执罪、悬赏</b> — 最后手段</div></li>
+      <li><span>✕</span><div><b>执行和解怎么谈</b> — 等对方提，且要担保</div></li>
+    </ul>
+  </section>
+
+  <!-- 坑 -->
+  <div class="fold" id="foldPit">
+    <button class="fold-hd" type="button" onclick="toggleFold('foldPit')">
+      <span class="t2">最容易踩的 5 个坑</span>
+      <span class="d2">出发前扫一眼</span>
+      <span class="arrow">▾</span>
+    </button>
+    <div class="fold-bd">
+      <div class="pit-grid">
+        <div class="pit"><h3>❌ 以为法院会自动执行</h3><p>不会。必须你主动递交申请，这是最多人吃亏的地方。</p></div>
+        <div class="pit"><h3>❌ 只口头催，不留痕</h3><p>微信、短信、录音都留着。对方说“会还”能中断时效。</p></div>
+        <div class="pit"><h3>❌ 收一点钱就签“了结”</h3><p>可能被视为放弃剩余债权。收款要写明“仅还部分”。</p></div>
+        <div class="pit"><h3>❌ 不看主文就申请</h3><p>没加速条款主张全额会被退回；有条款没主张等于少要钱。</p></div>
+        <div class="pit"><h3>❌ 保全财产没衔接</h3><p>做过保全的，告诉执行法官，到期前续封。</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 工具 -->
+  <div class="fold" id="foldTool">
+    <button class="fold-hd" type="button" onclick="toggleFold('foldTool')">
+      <span class="t2">打电话前，先记住这三个</span>
+      <span class="d2">地址、号码、入口</span>
+      <span class="arrow">▾</span>
+    </button>
+    <div class="fold-bd">
+      <div class="tool-grid">
+        <div class="tool"><div class="n">全国法院诉讼服务热线</div><div class="d">问材料、地址、进度</div><div class="v">12368</div></div>
+        <div class="tool"><div class="n">线上立案</div><div class="d">微信小程序 → 山东 → 德州</div><div class="v">人民法院在线服务</div></div>
+        <div class="tool"><div class="n">承办法院</div><div class="d">判决书第一页有法院名称</div><div class="v">执行局</div></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    本页仅为流程梳理，不构成正式法律意见；材料要求以受理法院为准。<br>
+    建议把「判决如下」原文核对后再递交。
+  </footer>
+</div>
+
+<div class="dock">
+  <div class="dock-in">
+    <div class="prog">
+      <div class="lbl"><span>主线进度</span><span id="dockTxt">0 / 0 项</span></div>
+      <div class="track"><div class="fill" id="fill"></div></div>
+    </div>
+    <button class="btn primary" onclick="window.print()">打印 / 存 PDF</button>
+    <button class="btn" id="resetBtn">重置</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var KEY = 'zqzx-flow-v2';
+  var mainBoxes = Array.prototype.slice.call(document.querySelectorAll('input[data-k]:not([data-opt])'));
+  var optBoxes  = Array.prototype.slice.call(document.querySelectorAll('input[data-opt]'));
+  var allBoxes  = mainBoxes.concat(optBoxes);
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e){ state = {}; }
+
+  allBoxes.forEach(function(b){ if (state[b.dataset.k]) b.checked = true; });
+
+  function save(){
+    var s = {};
+    allBoxes.forEach(function(b){ if (b.checked) s[b.dataset.k] = 1; });
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e){}
+  }
+
+  function stepInfo(step){
+    var ins = step.querySelectorAll('input[data-k]:not([data-opt])');
+    var n = 0, d = 0;
+    ins.forEach(function(i){ n++; if (i.checked) d++; });
+    return {n:n, d:d};
+  }
+
+  function refresh(){
+    // 总进度（只算主线）
+    var total = mainBoxes.length, done = 0;
+    mainBoxes.forEach(function(b){ if (b.checked) done++; });
+    allBoxes.forEach(function(b){
+      var t = b.closest('.task');
+      if (b.checked) t.classList.add('done'); else t.classList.remove('done');
+    });
+
+    var pct = total ? Math.round(done / total * 100) : 0;
+    var ring = document.getElementById('ring');
+    ring.style.setProperty('--p', pct);
+    document.getElementById('ringTxt').textContent = pct + '%';
+    document.getElementById('doneCnt').textContent = done + ' / ' + total + ' 项';
+    document.getElementById('dockTxt').textContent = done + ' / ' + total + ' 项';
+    document.getElementById('fill').style.width = pct + '%';
+
+    // 各步状态
+    var steps = document.querySelectorAll('.step');
+    var active = null;
+    steps.forEach(function(step){
+      var info = stepInfo(step);
+      var chip = step.querySelector('[data-chip]');
+      if (chip) chip.textContent = info.d + '/' + info.n;
+      var complete = info.n > 0 && info.d === info.n;
+      step.classList.toggle('done', complete);
+      step.classList.remove('active');
+      var node = step.querySelector('.node');
+      if (node) node.textContent = complete ? '✓' : step.dataset.step;
+      if (!complete && !active) active = step;
+    });
+
+    if (active){
+      active.classList.add('active');
+      document.getElementById('stageNow').textContent = '第 ' + active.dataset.step + ' 步 · ' + active.querySelector('.badge').textContent;
+      document.getElementById('stageNote').textContent = active.querySelector('h2').textContent;
+      document.getElementById('todayDo').textContent = active.dataset.today;
+      document.getElementById('todayNote').textContent = active.dataset.note;
+    } else {
+      document.getElementById('stageNow').textContent = '四步完成 · 保持跟进';
+      document.getElementById('stageNote').textContent = '定期问执行法官进展';
+      document.getElementById('todayDo').textContent = '等查控结果，别松手';
+      document.getElementById('todayNote').textContent = '发现新财产线索随时补充';
+    }
+
+    // 只看未完成
+    var only = document.getElementById('onlyTodo').checked;
+    document.querySelectorAll('.task').forEach(function(t){
+      var cb = t.querySelector('input[data-k]');
+      if (only && cb && cb.checked) t.classList.add('hide');
+      else t.classList.remove('hide');
+    });
+  }
+
+  // 判断器
+  var seg = document.getElementById('seg');
+  var ANS = {y:'ansY', n:'ansN', u:'ansU'};
+  function pick(s){
+    seg.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.dataset.s === s); });
+    Object.keys(ANS).forEach(function(k){ document.getElementById(ANS[k]).classList.toggle('show', k === s); });
+    state.scenario = s;
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+  }
+  seg.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click', function(){ pick(b.dataset.s); });
+  });
+  if (state.scenario) pick(state.scenario);
+
+  allBoxes.forEach(function(b){
+    b.addEventListener('change', function(){ save(); refresh(); });
+  });
+  document.getElementById('onlyTodo').addEventListener('change', refresh);
+
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    if (!confirm('确定清空所有勾选和判断结果吗？')) return;
+    allBoxes.forEach(function(b){ b.checked = false; });
+    state = {};
+    try { localStorage.removeItem(KEY); } catch(e){}
+    seg.querySelectorAll('button').forEach(function(b){ b.classList.remove('on'); });
+    Object.keys(ANS).forEach(function(k){ document.getElementById(ANS[k]).classList.remove('show'); });
+    refresh();
+  });
+
+  window.toggleFold = function(id){
+    document.getElementById(id).classList.toggle('open');
+  };
+
+  refresh();
+})();
+</script>
+</body>
+</html>
